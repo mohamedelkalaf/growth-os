@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Growth OS — مساعد النمو والتسويق</title>
+<style>body{font-family:system-ui;background:#0b1220;color:#eef2f7;margin:0}main{max-width:980px;margin:auto;padding:24px}
+.card{background:#131c2e;border:1px solid #24324d;border-radius:16px;padding:18px;margin:14px 0}
+input,textarea,select,button{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #33415e;background:#0e1626;color:#fff;box-sizing:border-box}
+button{background:#10b981;border:0;font-weight:700;cursor:pointer}.muted{color:#9fb0c7}pre{white-space:pre-wrap}</style></head>
+<body><main>
+<h1>Growth OS</h1><p class="muted">مساعد نمو وتسويق ذكي للمشاريع الصغيرة في مصر — الرد والمحتوى والنشر بموافقتك دايمًا.</p>
+<section class="card"><h2>الدخول</h2>
+<input id="biz" placeholder="اسم النشاط"><input id="email" placeholder="البريد الإلكتروني">
+<input id="pw" type="password" placeholder="كلمة المرور (٨ حروف على الأقل)">
+<button onclick="register()">إنشاء حساب</button><button onclick="login()">دخول</button></section>
+<section class="card"><h2>ملف النشاط</h2>
+<input id="sector" placeholder="المجال"><input id="city" placeholder="المدينة">
+<input id="offer" placeholder="العرض الأساسي"><input id="audience" placeholder="الجمهور">
+<button onclick="saveProfile()">حفظ الملف</button></section>
+<section class="card"><h2>صندوق الوارد الموحد</h2>
+<select id="channel"><option>whatsapp</option><option>facebook</option><option>instagram</option></select>
+<input id="customer" placeholder="اسم العميل"><textarea id="message" placeholder="رسالة العميل"></textarea>
+<button onclick="addInbox()">إضافة رسالة</button><button onclick="loadInbox()">عرض الوارد</button><pre id="inbox"></pre></section>
+<section class="card"><h2>محتوى وجدولة</h2>
+<input id="ctitle" placeholder="عنوان المحتوى"><textarea id="cbody" placeholder="نص المحتوى"></textarea>
+<input id="cwhen" type="datetime-local"><button onclick="addContent()">جدولة المحتوى</button></section>
+<section class="card"><h2>تحليل الإعلانات والاشتراك</h2>
+<button onclick="ads()">عرض ملخص الإعلانات</button><pre id="adsout"></pre>
+<select id="plan"><option>starter</option><option>growth</option><option>pro</option></select>
+<button onclick="subscribe()">تغيير الباقة</button></section>
+<pre id="out"></pre></main>
+<script>
+let token=localStorage.getItem('token')||'';
+const H=()=>({'Content-Type':'application/json',Authorization:'Bearer '+token});
+const show=o=>out.textContent=typeof o==='string'?o:JSON.stringify(o,null,2);
+async function call(m,p,b){const r=await fetch(p,{method:m,headers:H(),body:b?JSON.stringify(b):undefined});const j=await r.json();show(j);return j}
+async function register(){await call('POST','/api/auth/register',{business_name:biz.value,email:email.value,password:pw.value})}
+async function login(){const j=await call('POST','/api/auth/login',{email:email.value,password:pw.value});if(j.token){token=j.token;localStorage.setItem('token',token)}}
+async function saveProfile(){await call('POST','/api/profile',{name:biz.value,sector:sector.value,city:city.value,offer:offer.value,audience:audience.value,tone:'عامية مصرية ودودة'})}
+async function addInbox(){await call('POST','/api/inbox',{channel:channel.value,customer:customer.value,message:message.value})}
+async function loadInbox(){const j=await call('GET','/api/inbox');inbox.textContent=JSON.stringify(j,null,2)}
+async function addContent(){await call('POST','/api/content',{title:ctitle.value,body:cbody.value,channel:'facebook',scheduled_at:cwhen.value})}
+async function ads(){const j=await call('GET','/api/ads/summary');adsout.textContent=JSON.stringify(j,null,2)}
+async function subscribe(){await call('POST','/api/subscription',{plan:plan.value})}
+</script></body></html>

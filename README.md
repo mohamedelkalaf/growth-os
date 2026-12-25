@@ -1,19 +1,24 @@
 # Growth OS
 
-Arabic growth and marketing assistant for small businesses in Egypt.
+مساعد نمو وتسويق ذكي للمشاريع الصغيرة في مصر: صندوق وارد موحد، رد ذكي بموافقة بشرية، محتوى وجدولة ونشر، وتحليل إعلانات مبسط — بالعامية المصرية وبسهولة.
 
-## Mission
-Build a real company product that helps small businesses reply faster, publish consistent content, and understand ad results.
+## التشغيل محليًا
+```bash
+python3 backend/app.py
+# افتح http://127.0.0.1:8000
+```
+لا توجد أي مكتبات خارجية أو مفاتيح مطلوبة. قاعدة البيانات SQLite تُنشأ تلقائيًا في `data/`.
 
-## MVP
-- Unified inbox for Facebook, Instagram and WhatsApp
-- Smart replies with human approval
-- Content generation, scheduling and publishing
-- Simple ads analytics
-- Subscriptions and permissions
+## الاختبار
+```bash
+python3 tests/test_api.py
+```
+يغطي: التسجيل والدخول، ملف النشاط، الوارد، الرد الذكي واعتماده، عزل بيانات العملاء (tenant isolation)، المحتوى، تحليل الإعلانات، الاشتراك، ورفض غير المسجلين.
 
-## Principles
-- Official APIs only
-- Human in the loop before publishing, replying or ad spend
-- Tenant data isolation
-- Egyptian Arabic first
+## الوثائق
+- `docs/system-architecture.md` — المعمارية ومراحل التكاملات الرسمية
+- `docs/database-blueprint.md` — مخطط قاعدة البيانات وقواعد العزل
+- `docs/ux-ui-blueprint.md` — الشاشات والهوية
+
+## النشر (المرحلة التالية)
+دومين + استضافة + PostgreSQL + بوابة دفع مصرية + تطبيقات Meta/WhatsApp Business Platform الرسمية بمراجعاتها. لا يوجد أي اتصال حي أو سر في هذا المستودع؛ الإرسال والنشر والصرف الإعلاني تتطلب دائمًا موافقة صاحب النشاط وربطًا رسميًا معتمدًا.

@@ -1,43 +1,109 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Growth OS — مساعد النمو والتسويق</title>
-<style>body{font-family:system-ui;background:#0b1220;color:#eef2f7;margin:0}main{max-width:980px;margin:auto;padding:24px}
-.card{background:#131c2e;border:1px solid #24324d;border-radius:16px;padding:18px;margin:14px 0}
-input,textarea,select,button{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #33415e;background:#0e1626;color:#fff;box-sizing:border-box}
-button{background:#10b981;border:0;font-weight:700;cursor:pointer}.muted{color:#9fb0c7}pre{white-space:pre-wrap}</style></head>
-<body><main>
-<h1>Growth OS</h1><p class="muted">مساعد نمو وتسويق ذكي للمشاريع الصغيرة في مصر — الرد والمحتوى والنشر بموافقتك دايمًا.</p>
-<section class="card"><h2>الدخول</h2>
+<title>Growth OS — اكتب جملة، وخد نظام نمو كامل في ثوانٍ</title>
+<meta name="description" content="مساعد نمو وتسويق ذكي للمشاريع الصغيرة في مصر: صفحة هبوط وردود واتساب ومحتوى أسبوع وخطة إعلانات من جملة واحدة.">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui;background:#070d1a;color:#eef2f7;margin:0;line-height:1.7}
+main{max-width:1080px;margin:auto;padding:24px}.hero{text-align:center;padding:56px 12px 28px}
+.badge{display:inline-block;background:#0e2a22;color:#34d399;border:1px solid #14532d;padding:4px 14px;border-radius:99px;font-size:14px}
+h1{font-size:clamp(32px,6vw,58px);line-height:1.25;margin:16px 0}h1 .g{color:#10b981}
+.sub{color:#9fb0c7;font-size:19px;max-width:720px;margin:auto}
+.card{background:#101a2e;border:1px solid #24324d;border-radius:18px;padding:20px;margin:16px 0}
+.magic{border-color:#10b981;box-shadow:0 0 0 1px #10b98133,0 20px 60px #0008}
+input,textarea,select,button{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #33415e;background:#0b1424;color:#fff;font-size:16px}
+button{background:#10b981;border:0;font-weight:800;cursor:pointer;font-size:17px}button:hover{background:#0da271}
+button.ghost{background:#16233c}.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.chip{width:auto;padding:8px 16px;border-radius:99px;background:#16233c;font-size:14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.num{font-size:38px;font-weight:900;color:#10b981}.muted{color:#9fb0c7}pre{white-space:pre-wrap;background:#0b1424;border-radius:12px;padding:14px;overflow:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #24324d;text-align:right}
+.price{font-size:34px;font-weight:900}.score{font-size:54px;font-weight:900;color:#10b981;text-align:center}
+.loading{display:none;text-align:center;color:#34d399;font-weight:700;padding:14px}
+</style></head><body><main>
+<section class="hero">
+<span class="badge">للمشاريع الصغيرة في مصر — بالعامية، ومن غير فريق تسويق</span>
+<h1>اكتب جملة واحدة عن نشاطك…<br><span class="g">وخد نظام نمو كامل في ثوانٍ</span></h1>
+<p class="sub">صفحة هبوط جاهزة، ردود واتساب بالعامية، محتوى ٧ أيام، وخطة إعلانات مبسطة — كلها مسودات تستنى اعتمادك، مفيش نشر ولا صرف من وراك.</p>
+</section>
+
+<section class="card magic"><h2>جرّب السحر دلوقتي — من غير تسجيل</h2>
+<textarea id="prompt" rows="2" placeholder="مثال: عيادة أسنان في مدينة نصر بنعمل زراعة وفينير وعايزين حجوزات أكتر"></textarea>
+<div class="chips">
+<button class="chip" onclick="example('عيادة أسنان في مدينة نصر بنعمل زراعة وفينير وعايزين حجوزات أكتر')">🦷 عيادة أسنان</button>
+<button class="chip" onclick="example('مطعم برجر في الإسكندرية بنوصل بسرعة وعايزين طلبات أكتر')">🍔 مطعم</button>
+<button class="chip" onclick="example('محل ملابس في المنصورة عندنا تشكيلة صيفي وتوصيل لكل المحافظات')">👕 محل ملابس</button>
+<button class="chip" onclick="example('صالون حلاقة في الجيزة بنحجز مواعيد وعايزين عملاء جداد')">💈 صالون</button>
+</div>
+<button onclick="demo()">✨ ولّد نظام النمو بتاعي</button>
+<div class="loading" id="loading">بنبني ملف نشاطك وصفحة الهبوط والردود والمحتوى… ثوانٍ</div>
+<div id="result"></div>
+</section>
+
+<section class="grid">
+<div class="card"><div class="num">١ جملة</div><p>بدل فورمات طويلة وإعدادات معقدة. اكتب نشاطك زي ما بتكلم صاحبك.</p></div>
+<div class="card"><div class="num">ثوانٍ</div><p>النتيجة بتتولد فورًا قدامك: صفحة وردود ومحتوى وخطة، مش وعود لبكرة.</p></div>
+<div class="card"><div class="num">٧ أيام</div><p>تقويم محتوى أسبوع كامل بزوايا بيع مختلفة، جاهز للاعتماد والجدولة.</p></div>
+<div class="card"><div class="num">١٠٠٪ بموافقتك</div><p>مفيش رد أو نشر أو صرف إعلاني تلقائي. الذكاء يقترح وإنت تعتمد.</p></div>
+</section>
+<p class="muted" style="text-align:center">أرقامنا دي وصف للي المنتج بيعمله فعلًا، مش أرقام عملاء مختلقة. أول عملاء حقيقيين هيبقوا إثباتنا.</p>
+
+<section class="card"><h2>ليه مش أداة عالمية معقدة؟</h2><table>
+<tr><th></th><th>Growth OS</th><th>أدوات عالمية</th><th>وكالة تقليدية</th></tr>
+<tr><td>البداية</td><td>جملة واحدة ونتيجة فورية</td><td>إعدادات وربط معقد</td><td>اجتماعات وانتظار</td></tr>
+<tr><td>اللغة</td><td>عامية مصرية من أول يوم</td><td>إنجليزي غالبًا</td><td>حسب الفريق</td></tr>
+<tr><td>الرد والمحتوى والإعلان</td><td>في مكان واحد</td><td>أدوات منفصلة</td><td>باقة غالية</td></tr>
+<tr><td>التحكم</td><td>اعتمادك قبل أي حاجة</td><td>أتمتة ممكن تخوفك</td><td>مش في إيدك</td></tr>
+</table></section>
+
+<section class="grid" id="plans"></section>
+
+<section class="card"><h2>احفظ نتيجتك وكمّل — إنشاء حساب</h2>
 <input id="biz" placeholder="اسم النشاط"><input id="email" placeholder="البريد الإلكتروني">
 <input id="pw" type="password" placeholder="كلمة المرور (٨ حروف على الأقل)">
-<button onclick="register()">إنشاء حساب</button><button onclick="login()">دخول</button></section>
-<section class="card"><h2>ملف النشاط</h2>
-<input id="sector" placeholder="المجال"><input id="city" placeholder="المدينة">
-<input id="offer" placeholder="العرض الأساسي"><input id="audience" placeholder="الجمهور">
-<button onclick="saveProfile()">حفظ الملف</button></section>
+<button onclick="register()">إنشاء حساب</button><button class="ghost" onclick="login()">عندي حساب — دخول</button>
+<button onclick="onboard()">✨ احفظ نظام النمو في حسابي</button>
+<button class="ghost" onclick="approve()">اعتماد الكيت</button>
+<pre id="out"></pre></section>
+
 <section class="card"><h2>صندوق الوارد الموحد</h2>
 <select id="channel"><option>whatsapp</option><option>facebook</option><option>instagram</option></select>
 <input id="customer" placeholder="اسم العميل"><textarea id="message" placeholder="رسالة العميل"></textarea>
-<button onclick="addInbox()">إضافة رسالة</button><button onclick="loadInbox()">عرض الوارد</button><pre id="inbox"></pre></section>
-<section class="card"><h2>محتوى وجدولة</h2>
-<input id="ctitle" placeholder="عنوان المحتوى"><textarea id="cbody" placeholder="نص المحتوى"></textarea>
-<input id="cwhen" type="datetime-local"><button onclick="addContent()">جدولة المحتوى</button></section>
+<button onclick="addInbox()">إضافة رسالة</button><button class="ghost" onclick="loadInbox()">عرض الوارد</button><pre id="inbox"></pre></section>
+
 <section class="card"><h2>تحليل الإعلانات والاشتراك</h2>
-<button onclick="ads()">عرض ملخص الإعلانات</button><pre id="adsout"></pre>
+<button class="ghost" onclick="ads()">عرض ملخص الإعلانات</button><pre id="adsout"></pre>
 <select id="plan"><option>starter</option><option>growth</option><option>pro</option></select>
 <button onclick="subscribe()">تغيير الباقة</button></section>
-<pre id="out"></pre></main>
+<p class="muted" style="text-align:center">Growth OS — مساعد نمو وتسويق ذكي للمشاريع الصغيرة في مصر. الربط الفعلي بفيسبوك وإنستجرام وواتساب بيتم بواجهات رسمية معتمدة.</p>
+</main>
 <script>
 let token=localStorage.getItem('token')||'';
+const $=id=>document.getElementById(id);
 const H=()=>({'Content-Type':'application/json',Authorization:'Bearer '+token});
-const show=o=>out.textContent=typeof o==='string'?o:JSON.stringify(o,null,2);
+const show=o=>$('out').textContent=typeof o==='string'?o:JSON.stringify(o,null,2);
 async function call(m,p,b){const r=await fetch(p,{method:m,headers:H(),body:b?JSON.stringify(b):undefined});const j=await r.json();show(j);return j}
-async function register(){await call('POST','/api/auth/register',{business_name:biz.value,email:email.value,password:pw.value})}
-async function login(){const j=await call('POST','/api/auth/login',{email:email.value,password:pw.value});if(j.token){token=j.token;localStorage.setItem('token',token)}}
-async function saveProfile(){await call('POST','/api/profile',{name:biz.value,sector:sector.value,city:city.value,offer:offer.value,audience:audience.value,tone:'عامية مصرية ودودة'})}
-async function addInbox(){await call('POST','/api/inbox',{channel:channel.value,customer:customer.value,message:message.value})}
-async function loadInbox(){const j=await call('GET','/api/inbox');inbox.textContent=JSON.stringify(j,null,2)}
-async function addContent(){await call('POST','/api/content',{title:ctitle.value,body:cbody.value,channel:'facebook',scheduled_at:cwhen.value})}
-async function ads(){const j=await call('GET','/api/ads/summary');adsout.textContent=JSON.stringify(j,null,2)}
-async function subscribe(){await call('POST','/api/subscription',{plan:plan.value})}
+function example(t){$('prompt').value=t;demo()}
+function renderKit(k){
+  $('result').innerHTML=`<div class="score">${k.readiness_score}/100</div><p style="text-align:center" class="muted">درجة جاهزية ${k.profile.name} — ${k.profile.sector} في ${k.profile.city}</p>
+  <div class="card"><h3>📄 صفحة الهبوط</h3><b>${k.landing.headline}</b><p>${k.landing.subheadline}</p><p>🎁 ${k.landing.offer_box}</p><button>${k.landing.cta}</button></div>
+  <div class="card"><h3>💬 ردود واتساب جاهزة</h3>${k.whatsapp_templates.map(t=>`<p><b>${t.intent}:</b> ${t.text}</p>`).join('')}</div>
+  <div class="card"><h3>🗓️ محتوى ٧ أيام</h3>${k.content_calendar_7d.map(c=>`<p><b>${c.day} — ${c.angle}:</b> ${c.caption}</p>`).join('')}</div>
+  <div class="card"><h3>📣 خطة إعلانات مبسطة</h3><p>الهدف: ${k.ad_plan.objective}<br>الجمهور: ${k.ad_plan.audience}<br>اختبار: ${k.ad_plan.budget_test_egp_per_day} جنيه/يوم × ${k.ad_plan.test_days} أيام<br>القياس: ${k.ad_plan.measure}<br><b>${k.ad_plan.rule}</b></p></div>
+  <p class="muted">${k.approval}. الخطوات الجاية: ${k.next_actions.join(' ← ')}</p>`;
+}
+async function demo(){$('loading').style.display='block';$('result').innerHTML='';
+  const r=await fetch('/api/magic/demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:$('prompt').value})});
+  const j=await r.json();$('loading').style.display='none';
+  if(j.error){$('result').innerHTML='<p>'+j.error+'</p>';return} renderKit(j)}
+async function register(){await call('POST','/api/auth/register',{business_name:$('biz').value,email:$('email').value,password:$('pw').value})}
+async function login(){const j=await call('POST','/api/auth/login',{email:$('email').value,password:$('pw').value});if(j.token){token=j.token;localStorage.setItem('token',token)}}
+async function onboard(){const j=await call('POST','/api/magic/onboard',{prompt:$('prompt').value});if(j.kit)renderKit(j.kit)}
+async function approve(){await call('POST','/api/magic/approve',{})}
+async function addInbox(){await call('POST','/api/inbox',{channel:$('channel').value,customer:$('customer').value,message:$('message').value})}
+async function loadInbox(){const j=await call('GET','/api/inbox');$('inbox').textContent=JSON.stringify(j,null,2)}
+async function ads(){const j=await call('GET','/api/ads/summary');$('adsout').textContent=JSON.stringify(j,null,2)}
+async function subscribe(){await call('POST','/api/subscription',{plan:$('plan').value})}
+fetch('/api/plans').then(r=>r.json()).then(p=>{
+  $('plans').innerHTML=Object.entries(p).map(([n,v])=>`<div class="card"><h3>${n}</h3><div class="price">${v.price_egp} جنيه<span class="muted" style="font-size:15px">/شهر</span></div><p>${v.ai_credits} رصيد ذكاء اصطناعي<br>${v.seats} مقاعد فريق</p><button onclick="document.getElementById('prompt').scrollIntoView({behavior:'smooth'})">ابدأ بجملة واحدة</button></div>`).join('');
+});
 </script></body></html>

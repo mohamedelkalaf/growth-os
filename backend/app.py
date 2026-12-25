@@ -6,7 +6,7 @@ query is scoped by the authenticated user's tenant. Smart replies and
 publishing require explicit human approval. Meta/WhatsApp are documented
 integration stages only; nothing here calls them.
 """
-import hashlib, hmac, json, os, secrets, sqlite3, time
+import hashlib, hmac, json, os, re, secrets, sqlite3, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -34,6 +34,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS content_items(id INTEGER PRIMARY KEY, tenant_id INTEGER, title TEXT, body TEXT, channel TEXT, scheduled_at TEXT, status TEXT DEFAULT 'draft');
         CREATE TABLE IF NOT EXISTS ad_metrics(id INTEGER PRIMARY KEY, tenant_id INTEGER, campaign TEXT, spend_egp REAL, impressions INTEGER, clicks INTEGER, leads INTEGER, revenue_egp REAL);
         CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY, tenant_id INTEGER, actor TEXT, action TEXT, detail TEXT, created_at INTEGER);
+        CREATE TABLE IF NOT EXISTS magic_kits(id INTEGER PRIMARY KEY, tenant_id INTEGER, prompt TEXT, payload_json TEXT, status TEXT DEFAULT 'pending_approval', readiness INTEGER, created_at INTEGER);
         """)
 
 def hash_pw(pw, salt=None):
@@ -55,6 +56,65 @@ def smart_reply(message, profile):
     if any(w in m for w in ["حجز", "موعد", "book"]):
         return f"أهلًا بيك في {name}. يسعدنا نحجز لك، ابعتلنا اليوم والساعة المناسبين وهنأكد الحجز."
     return f"أهلًا بيك في {name}، وصلتنا رسالتك وهنرد عليك بالتفاصيل في أقرب وقت."
+
+SECTORS = [
+    ("عيادات", ["عيادة","أسنان","اسنان","تجميل","ليزر","دكتور","طبيب"], "حجز موعد واستشارة", "مرضى بيدوروا على خدمة موثوقة قريبة منهم"),
+    ("مطاعم وكافيهات", ["مطعم","كافيه","أكل","اكل","برجر","بيتزا","قهوة"], "طلب وحجز ترابيزة", "ناس جعانة وعايزة تطلب بسرعة من غير لف"),
+    ("متاجر وملابس", ["محل","ملابس","متجر","هدوم","أحذية","احذية","إكسسوار"], "شراء وتوصيل", "عملاء بيدوروا على منتج بسعر واضح وتوصيل سريع"),
+    ("سيارات", ["سيارات","عربيات","معرض","صيانة سيارات"], "حجز معاينة أو صيانة", "عملاء بيقارنوا وبيحتاجوا رد سريع وواضح"),
+    ("صالونات وسبا", ["صالون","حلاق","كوافير","سبا","باربر"], "حجز موعد", "عملاء عايزين يحجزوا بسرعة ويعرفوا السعر"),
+    ("تعليم ودراسة", ["دراسة","تعليم","كورس","سنتر","مدرسة","جامعة"], "استشارة وحجز", "طلاب وأولياء أمور بيدوروا على ثقة ووضوح"),
+]
+CITIES = ["القاهرة","الجيزة","الإسكندرية","اسكندرية","مدينة نصر","التجمع","الشيخ زايد","المنصورة","طنطا","أسيوط","الرياض","جدة"]
+
+def detect(prompt):
+    sector, offer, audience = "خدمات محلية", "استشارة وحجز", "عملاء محليين بيدوروا على خدمة موثوقة"
+    for name, keys, off, aud in SECTORS:
+        if any(k in prompt for k in keys): sector, offer, audience = name, off, aud; break
+    city = next((c for c in CITIES if c in prompt), "مدينتك")
+    m = re.search(r"(?:اسمي|اسمها|اسمه|اسم النشاط)\s+([\w\u0600-\u06FF ]{2,30}?)(?:\s+في|،|,|$)", prompt)
+    fallback = {"عيادات":"عيادتك","مطاعم وكافيهات":"مطعمك","متاجر وملابس":"محلك","سيارات":"معرضك","صالونات وسبا":"صالونك","تعليم ودراسة":"مركزك"}.get(sector, "نشاطك")
+    name = fallback
+    if m:
+        words = [w for w in m.group(1).split() if w not in ("عيادة","أسنان","اسنان","مطعم","محل","معرض","صالون","في")]
+        if words: name = " ".join(words[:3])
+    return name, sector, city, offer, audience
+
+def magic_kit(prompt):
+    prompt = (prompt or "").strip()
+    if len(prompt) < 8: raise ValueError("اكتب جملة واحدة عن نشاطك، مثال: عيادة أسنان في مدينة نصر بنعمل زراعة وفينير")
+    name, sector, city, offer, audience = detect(prompt)
+    readiness = 72 + min(20, len(prompt)//12)
+    days = ["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"]
+    angles = ["مشكلة العميل وحلها","قبل وبعد / نتيجة","سؤال شائع وإجابته","عرض الأسبوع","ثقة وتقييمات","كواليس الشغل","دعوة حجز مباشرة"]
+    calendar = [{"day": d, "angle": a, "channel": "facebook+instagram",
+                 "caption": f"{a} عند {name} في {city}. ابعتلنا واتساب واحجز مكانك، الرد سريع والأسعار واضحة."}
+                for d, a in zip(days, angles)]
+    templates = [
+        {"intent":"السعر","text":f"أهلًا بيك في {name} 👋 ابعتلنا طلبك بالظبط وهنبعتلك السعر والعرض المناسب على طول، من غير ما تستنى."},
+        {"intent":"الحجز","text":f"أهلًا بيك في {name}. تحب تحجز إمتى؟ ابعتلنا اليوم والساعة المناسبين وهنأكد حجزك فورًا."},
+        {"intent":"المكان","text":f"إحنا في {city}. ابعتلنا وهنبعتلك اللوكيشن وأقرب علامة مميزة."},
+        {"intent":"متابعة عميل ساكت","text":f"أهلًا بيك، لسه مهتم بـ{offer} عند {name}؟ لو تحب نجهزلك أنسب عرض ونحجزلك مكان."},
+        {"intent":"طلب تقييم","text":f"شكرًا لثقتك في {name} ❤️ رأيك بيفرق معانا، لو تجربتك كانت كويسة سيبلنا تقييم يساعد غيرك يوصّلنا."},
+    ]
+    return {
+      "prompt": prompt, "generated_in": "seconds", "readiness_score": readiness,
+      "profile": {"name": name, "sector": sector, "city": city, "offer": offer, "audience": audience, "tone": "عامية مصرية ودودة وواضحة"},
+      "landing": {"headline": f"{name} — {offer} في {city} من غير انتظار",
+                  "subheadline": f"رد سريع على واتساب، أسعار واضحة، وحجز في دقيقة. {audience}.",
+                  "cta": "احجز على واتساب", "sections": ["العرض الأساسي","ليه إحنا","آراء العملاء","الأسئلة الشائعة","احجز دلوقتي"],
+                  "offer_box": f"عرض أول مرة: {offer} + متابعة مجانية بعد الخدمة"},
+      "whatsapp_templates": templates,
+      "content_calendar_7d": calendar,
+      "ad_plan": {"objective": "رسائل واتساب وحجوزات", "audience": f"{audience} — {city} ونطاق قريب",
+                  "budget_test_egp_per_day": 150, "test_days": 3,
+                  "angles": ["السعر الواضح","السرعة والحجز الفوري","الثقة والتقييمات"],
+                  "measure": "تكلفة المحادثة والحجز المؤكد، مش اللايكات",
+                  "rule": "لا صرف إعلاني بدون موافقة صاحب النشاط"},
+      "next_actions": ["اعتمد الردود","انشر صفحة الهبوط","اربط واتساب الرسمي","ابدأ اختبار إعلان ٣ أيام بموافقتك"],
+      "approval": "كل حاجة مسودة لحد اعتمادك البشري الصريح",
+    }
+
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -95,6 +155,10 @@ class Handler(BaseHTTPRequestHandler):
                 prof = c.execute("SELECT * FROM business_profiles WHERE tenant_id=?", (t,)).fetchone()
                 ten = c.execute("SELECT * FROM tenants WHERE id=?", (t,)).fetchone()
                 return self.send_json(200, {"user": {k: u[k] for k in ("id", "email", "role")}, "tenant": dict(ten), "profile": dict(prof) if prof else None})
+            if p == "/api/magic/kit":
+                r = c.execute("SELECT * FROM magic_kits WHERE tenant_id=? ORDER BY id DESC LIMIT 1", (t,)).fetchone()
+                if not r: return self.send_json(404, {"error": "no magic kit yet"})
+                return self.send_json(200, {"id": r["id"], "status": r["status"], "readiness": r["readiness"], "kit": json.loads(r["payload_json"])})
             if p == "/api/inbox":
                 rows = c.execute("SELECT * FROM conversations WHERE tenant_id=? ORDER BY id DESC", (t,)).fetchall()
                 return self.send_json(200, [dict(r) for r in rows])
@@ -140,15 +204,41 @@ class Handler(BaseHTTPRequestHandler):
                 tok = secrets.token_urlsafe(32)
                 c.execute("INSERT INTO sessions VALUES(?,?,?)", (tok, r["id"], int(time.time()) + 86400))
             return self.send_json(200, {"token": tok, "role": r["role"]})
+        if p == "/api/magic/demo":
+            try: return self.send_json(200, magic_kit(data.get("prompt", "")))
+            except ValueError as e: return self.send_json(400, {"error": str(e)})
         u = self.require()
         if not u: return
         t = u["tenant_id"]
         with db() as c:
+            if p == "/api/magic/onboard":
+                try: kit = magic_kit(data.get("prompt", ""))
+                except ValueError as e: return self.send_json(400, {"error": str(e)})
+                pr = kit["profile"]
+                c.execute("INSERT INTO business_profiles(tenant_id,name,sector,city,offer,audience,tone) VALUES(?,?,?,?,?,?,?) "
+                          "ON CONFLICT(tenant_id) DO UPDATE SET name=excluded.name,sector=excluded.sector,city=excluded.city,offer=excluded.offer,audience=excluded.audience,tone=excluded.tone",
+                          (t, pr["name"], pr["sector"], pr["city"], pr["offer"], pr["audience"], pr["tone"]))
+                for item in kit["content_calendar_7d"]:
+                    c.execute("INSERT INTO content_items(tenant_id,title,body,channel,scheduled_at,status) VALUES(?,?,?,?,?,'draft')",
+                              (t, item["day"]+" — "+item["angle"], item["caption"], item["channel"], item["day"]))
+                cur = c.execute("INSERT INTO magic_kits(tenant_id,prompt,payload_json,readiness,created_at) VALUES(?,?,?,?,?)",
+                                (t, kit["prompt"], json.dumps(kit, ensure_ascii=False), kit["readiness_score"], int(time.time())))
+                audit(c, t, u["email"], "magic_onboard", str(cur.lastrowid))
+                return self.send_json(201, {"id": cur.lastrowid, "status": "pending_approval", "kit": kit})
+            if p == "/api/magic/approve":
+                cur = c.execute("UPDATE magic_kits SET status='approved' WHERE tenant_id=? AND status='pending_approval'", (t,))
+                if not cur.rowcount: return self.send_json(404, {"error": "no pending magic kit"})
+                audit(c, t, u["email"], "magic_approved")
+                return self.send_json(200, {"ok": True, "status": "approved", "note": "النشر والإرسال الفعلي يحتاج ربط قنوات رسمي معتمد"})
             if p == "/api/profile":
                 c.execute("INSERT INTO business_profiles(tenant_id,name,sector,city,offer,audience,tone) VALUES(?,?,?,?,?,?,?) "
                           "ON CONFLICT(tenant_id) DO UPDATE SET name=excluded.name,sector=excluded.sector,city=excluded.city,offer=excluded.offer,audience=excluded.audience,tone=excluded.tone",
                           (t, data.get("name"), data.get("sector"), data.get("city"), data.get("offer"), data.get("audience"), data.get("tone")))
                 audit(c, t, u["email"], "profile_update"); return self.send_json(200, {"ok": True})
+            if p == "/api/magic/kit":
+                r = c.execute("SELECT * FROM magic_kits WHERE tenant_id=? ORDER BY id DESC LIMIT 1", (t,)).fetchone()
+                if not r: return self.send_json(404, {"error": "no magic kit yet"})
+                return self.send_json(200, {"id": r["id"], "status": r["status"], "readiness": r["readiness"], "kit": json.loads(r["payload_json"])})
             if p == "/api/inbox":
                 cur = c.execute("INSERT INTO conversations(tenant_id,channel,customer,message,created_at) VALUES(?,?,?,?,?)",
                                 (t, data.get("channel", "whatsapp"), data.get("customer", "عميل"), data.get("message", ""), int(time.time())))

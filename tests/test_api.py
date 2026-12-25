@@ -40,5 +40,22 @@ s, j = call("GET", "/api/ads/summary", token=t1)
 assert s == 200 and j["cpl_egp"] == 50 and j["roas"] == 5.0, j
 s, j = call("POST", "/api/subscription", {"plan": "growth"}, t1); assert s == 200
 s, _ = call("GET", "/api/inbox"); assert s == 401
+
+# Magic onboarding: public demo, no registration
+s, j = call("POST", "/api/magic/demo", {"prompt": "عيادة أسنان في مدينة نصر بنعمل زراعة وفينير وعايزين حجوزات أكتر"})
+assert s == 200 and j["profile"]["sector"] == "عيادات" and j["profile"]["city"] == "مدينة نصر", j
+assert len(j["content_calendar_7d"]) == 7 and len(j["whatsapp_templates"]) >= 5
+assert j["landing"]["cta"] and j["ad_plan"]["budget_test_egp_per_day"] > 0 and 0 < j["readiness_score"] <= 100
+s, _ = call("POST", "/api/magic/demo", {"prompt": "قصير"}); assert s == 400
+# Authenticated onboard saves profile + 7 content drafts, pending approval
+s, j = call("POST", "/api/magic/onboard", {"prompt": "مطعم برجر في الإسكندرية بنوصل بسرعة وعايزين طلبات أكتر"}, t1)
+assert s == 201 and j["status"] == "pending_approval" and j["kit"]["profile"]["sector"] == "مطاعم وكافيهات", j
+s, j = call("GET", "/api/content", token=t1); assert s == 200 and len(j) >= 7
+s, j = call("GET", "/api/magic/kit", token=t1); assert s == 200 and j["status"] == "pending_approval"
+# tenant isolation: tenant 2 has no kit
+s, _ = call("GET", "/api/magic/kit", token=t2); assert s == 404
+s, j = call("POST", "/api/magic/approve", {}, t1); assert s == 200 and j["status"] == "approved"
+s, j = call("GET", "/api/magic/kit", token=t1); assert j["status"] == "approved"
+print("MAGIC TESTS PASSED")
 print("ALL TESTS PASSED")
 srv.shutdown()

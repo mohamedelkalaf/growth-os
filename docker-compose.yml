@@ -1,0 +1,36 @@
+services:
+  web:
+    build: ./apps/web
+    ports: ["3000:3000"]
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+    depends_on: [api]
+  api:
+    build: ./services/api
+    ports: ["8080:8080"]
+    environment:
+      PORT: "8080"
+      DATABASE_URL: postgres://growth_os:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/growth_os
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGIN: http://localhost:3000
+    depends_on: [postgres, redis]
+  ai:
+    build: ./services/ai
+    ports: ["8090:8090"]
+    environment:
+      PORT: "8090"
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: growth_os
+      POSTGRES_USER: growth_os
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/migrations:/docker-entrypoint-initdb.d:ro
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+volumes:
+  pgdata:

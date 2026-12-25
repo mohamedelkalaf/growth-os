@@ -44,3 +44,34 @@ CREATE INDEX IF NOT EXISTS idx_conv_tenant ON conversations(tenant_id, id DESC);
 CREATE INDEX IF NOT EXISTS idx_content_tenant ON content_items(tenant_id, id DESC);
 CREATE INDEX IF NOT EXISTS idx_ads_tenant ON ad_metrics(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_audit_tenant ON audit_log(tenant_id, id DESC);
+
+-- Brand decisions: saved decision reports, human approval, tenant isolation.
+CREATE TABLE IF NOT EXISTS brand_decisions (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  brand TEXT NOT NULL,
+  report JSONB NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending_approval',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_brand_decisions_tenant ON brand_decisions(tenant_id, id DESC);
+
+-- Virtual office: per-tenant agent commands and approval tasks.
+CREATE TABLE IF NOT EXISTS office_commands (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  text TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS office_tasks (
+  id BIGSERIAL PRIMARY KEY,
+  tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+  command_id BIGINT NOT NULL REFERENCES office_commands(id),
+  agent_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  result TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending_approval',
+  due_days INT NOT NULL DEFAULT 1,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_office_tasks_tenant ON office_tasks(tenant_id, status);

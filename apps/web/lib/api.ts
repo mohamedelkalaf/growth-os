@@ -31,3 +31,37 @@ export const plans = [
   { id: "growth", name: "النمو", price: 1499, credits: 1000, seats: 5 },
   { id: "pro", name: "الاحترافي", price: 3999, credits: 5000, seats: 15 },
 ];
+
+export type DecisionRange = { low: number; mid: number; high: number };
+export type Decision = {
+  id: string; type: string; title: string; do: string; dont: string; why: string;
+  evidence: string[]; cost_egp: number; expected_profit_egp: DecisionRange;
+  expected_sales: DecisionRange; assumptions: string[]; risk: string;
+  confidence: string; impact_score: number;
+  tasks: { title: string; owner: string; due_days: number; measure: string }[];
+};
+export type DecisionReport = {
+  brand: string; headline: string; top_decision: Decision | null;
+  decisions: Decision[]; metrics: Record<string, number>;
+  visuals: {
+    funnel: { stage: string; value: number }[];
+    channels: { name: string; spend_egp: number; cpl_egp: number; profit_egp: number; messages: number; sales: number; losing: boolean }[];
+    competitors: { name: string; price_egp: number; rating: number; you: boolean }[];
+    money_curve: { month: number; now_egp: number; with_decision_egp: number }[];
+  };
+  disclaimer: string;
+};
+
+export type OfficeAgent = {
+  id: string; name: string; role: string; department: string; emoji: string;
+  status: string; current_task: string; desk: number;
+};
+export type OfficeTask = {
+  id: number; agent_id: string; agent_name: string; title: string;
+  result: string; status: string; due_days: number;
+};
+export const officePlans = [
+  { id: "starter", agents: 4, commands: 20 },
+  { id: "growth", agents: 8, commands: 100 },
+  { id: "pro", agents: 8, commands: 500 },
+];

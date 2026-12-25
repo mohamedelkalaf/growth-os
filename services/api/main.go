@@ -116,19 +116,22 @@ type session struct {
 }
 
 type store struct {
-	mu            sync.RWMutex
-	seq           int64
-	tenants       map[int64]*Tenant
-	users         map[int64]*User
-	usersByEmail  map[string]*User
-	sessions      map[string]session
-	profiles      map[int64]*Profile
-	conversations map[int64]*Conversation
-	replies       map[int64]*ReplyDraft
-	content       map[int64]*ContentItem
-	ads           map[int64]*AdMetric
-	audit         []AuditEntry
-	kits          map[int64]*MagicKit
+	mu             sync.RWMutex
+	seq            int64
+	tenants        map[int64]*Tenant
+	users          map[int64]*User
+	usersByEmail   map[string]*User
+	sessions       map[string]session
+	profiles       map[int64]*Profile
+	conversations  map[int64]*Conversation
+	replies        map[int64]*ReplyDraft
+	content        map[int64]*ContentItem
+	ads            map[int64]*AdMetric
+	audit          []AuditEntry
+	kits           map[int64]*MagicKit
+	decisions      map[int64]*SavedDecision
+	officeTasks    map[int64]*OfficeTask
+	officeCommands map[int64]*OfficeCommand
 }
 
 func newStore() *store {
@@ -137,7 +140,7 @@ func newStore() *store {
 		usersByEmail: map[string]*User{}, sessions: map[string]session{},
 		profiles: map[int64]*Profile{}, conversations: map[int64]*Conversation{},
 		replies: map[int64]*ReplyDraft{}, content: map[int64]*ContentItem{},
-		ads: map[int64]*AdMetric{}, kits: map[int64]*MagicKit{},
+		ads: map[int64]*AdMetric{}, kits: map[int64]*MagicKit{}, decisions: map[int64]*SavedDecision{}, officeTasks: map[int64]*OfficeTask{}, officeCommands: map[int64]*OfficeCommand{},
 	}
 }
 func (s *store) next() int64 { s.seq++; return s.seq }
@@ -635,6 +638,188 @@ func (s *server) routes() http.Handler {
 		writeJSON(w, 200, map[string]any{"campaigns": campaigns, "spend_egp": spend, "leads": leads,
 			"cpl_egp": cpl, "ctr_pct": ctr, "roas": roas, "verdict": verdict})
 	})
+
+	mux.HandleFunc("POST /api/decision/demo", func(w http.ResponseWriter, r *http.Request) {
+		var in BrandInput
+		readJSON(r, &in)
+		if err := validateBrand(in); err != nil {
+			writeJSON(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, 200, buildDecisionReport(in))
+	})
+	mux.HandleFunc("POST /api/decision", func(w http.ResponseWriter, r *http.Request) {
+		u := s.require(w, r)
+		if u == nil {
+			return
+		}
+		var in BrandInput
+		readJSON(r, &in)
+		if err := validateBrand(in); err != nil {
+			writeJSON(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		rep := buildDecisionReport(in)
+		raw, _ := json.Marshal(rep)
+		s.st.mu.Lock()
+		defer s.st.mu.Unlock()
+		d := &SavedDecision{s.st.next(), u.TenantID, in.BrandName, raw, "pending_approval", time.Now().Unix()}
+		s.st.decisions[d.ID] = d
+		s.st.log(u.TenantID, u.Email, "decision_created", strconv.FormatInt(d.ID, 10))
+		writeJSON(w, 201, map[string]any{"id": d.ID, "status": d.Status, "report": rep})
+	})
+	mux.HandleFunc("GET /api/decision/latest", func(w http.ResponseWriter, r *http.Request) {
+		u := s.require(w, r)
+		if u == nil {
+			return
+		}
+		s.st.mu.RLock()
+		defer s.st.mu.RUnlock()
+		var latest *SavedDecision
+		for _, d := range s.st.decisions {
+			if d.TenantID == u.TenantID && (latest == nil || d.ID > latest.ID) {
+				latest = d
+			}
+		}
+		if latest == nil {
+			writeJSON(w, 404, map[string]string{"error": "no decision yet"})
+			return
+		}
+		writeJSON(w, 200, latest)
+	})
+	for _, action := range []string{"approve", "reject"} {
+		action := action
+		mux.HandleFunc("POST /api/decision/{id}/"+action, func(w http.ResponseWriter, r *http.Request) {
+			u := s.require(w, r)
+			if u == nil {
+				return
+			}
+			id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+			s.st.mu.Lock()
+			defer s.st.mu.Unlock()
+			d := s.st.decisions[id]
+			if d == nil || d.TenantID != u.TenantID || d.Status != "pending_approval" {
+				writeJSON(w, 404, map[string]string{"error": "decision not found in your tenant or already decided"})
+				return
+			}
+			if action == "approve" {
+				d.Status = "approved"
+			} else {
+				d.Status = "rejected"
+			}
+			s.st.log(u.TenantID, u.Email, "decision_"+d.Status, strconv.FormatInt(id, 10))
+			writeJSON(w, 200, map[string]any{"ok": true, "status": d.Status, "note": "التنفيذ والصرف باعتمادك، خطوة بخطوة وبقياس"})
+		})
+	}
+
+	mux.HandleFunc("GET /api/office", func(w http.ResponseWriter, r *http.Request) {
+		u := s.require(w, r)
+		if u == nil {
+			return
+		}
+		s.st.mu.RLock()
+		defer s.st.mu.RUnlock()
+		writeJSON(w, 200, s.officeState(u.TenantID, s.st.tenants[u.TenantID].Plan))
+	})
+	mux.HandleFunc("POST /api/office/demo", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Command string     `json:"command"`
+			Brand   BrandInput `json:"brand"`
+		}
+		readJSON(r, &in)
+		if strings.TrimSpace(in.Command) == "" {
+			writeJSON(w, 400, map[string]string{"error": "اكتب أمرك للفريق"})
+			return
+		}
+		headline := ""
+		if validateBrand(in.Brand) == nil {
+			headline = buildDecisionReport(in.Brand).Headline
+		}
+		tasks := distributeCommand(in.Command, in.Brand.BrandName, headline)
+		writeJSON(w, 200, map[string]any{"agents": agentRoster, "tasks": tasks,
+			"note": "معاينة: في حسابك كل براند له مكتبه وفريقه وأوامره واعتماداته ضمن باقته"})
+	})
+	mux.HandleFunc("POST /api/office/command", func(w http.ResponseWriter, r *http.Request) {
+		u := s.require(w, r)
+		if u == nil {
+			return
+		}
+		var in struct{ Command string }
+		readJSON(r, &in)
+		if strings.TrimSpace(in.Command) == "" {
+			writeJSON(w, 400, map[string]string{"error": "اكتب أمرك للفريق"})
+			return
+		}
+		s.st.mu.Lock()
+		defer s.st.mu.Unlock()
+		plan := s.st.tenants[u.TenantID].Plan
+		_, commandLimit := planLimits(plan)
+		used := 0
+		for _, c := range s.st.officeCommands {
+			if c.TenantID == u.TenantID {
+				used++
+			}
+		}
+		if used >= commandLimit {
+			writeJSON(w, 403, map[string]string{"error": "وصلت لحد أوامر باقتك الشهر ده — رقّي الباقة عشان أوامر أكتر"})
+			return
+		}
+		headline := ""
+		var latestID int64
+		for _, d := range s.st.decisions {
+			if d.TenantID == u.TenantID && d.ID > latestID {
+				latestID = d.ID
+				var rep DecisionReport
+				if json.Unmarshal(d.Report, &rep) == nil {
+					headline = rep.Headline
+				}
+			}
+		}
+		brand := ""
+		if p := s.st.profiles[u.TenantID]; p != nil {
+			brand = p.Name
+		}
+		cmd := &OfficeCommand{s.st.next(), u.TenantID, in.Command, time.Now().Unix()}
+		s.st.officeCommands[cmd.ID] = cmd
+		tasks := distributeCommand(in.Command, brand, headline)
+		saved := []*OfficeTask{}
+		for i := range tasks {
+			tasks[i].ID = s.st.next()
+			tasks[i].TenantID = u.TenantID
+			tasks[i].CommandID = cmd.ID
+			t := tasks[i]
+			s.st.officeTasks[t.ID] = &t
+			saved = append(saved, &t)
+		}
+		s.st.log(u.TenantID, u.Email, "office_command", in.Command)
+		writeJSON(w, 201, map[string]any{"command_id": cmd.ID, "tasks": saved,
+			"usage": map[string]any{"commands_used": used + 1, "commands_limit": commandLimit, "plan": plan}})
+	})
+	for _, action := range []string{"approve", "reject"} {
+		action := action
+		mux.HandleFunc("POST /api/office/tasks/{id}/"+action, func(w http.ResponseWriter, r *http.Request) {
+			u := s.require(w, r)
+			if u == nil {
+				return
+			}
+			id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+			s.st.mu.Lock()
+			defer s.st.mu.Unlock()
+			t := s.st.officeTasks[id]
+			if t == nil || t.TenantID != u.TenantID || t.Status != "pending_approval" {
+				writeJSON(w, 404, map[string]string{"error": "task not found in your tenant or already decided"})
+				return
+			}
+			if action == "approve" {
+				t.Status = "approved"
+			} else {
+				t.Status = "rejected"
+			}
+			s.st.log(u.TenantID, u.Email, "office_task_"+t.Status, strconv.FormatInt(id, 10))
+			writeJSON(w, 200, map[string]any{"ok": true, "status": t.Status})
+		})
+	}
+
 	mux.HandleFunc("POST /api/subscription", func(w http.ResponseWriter, r *http.Request) {
 		u := s.require(w, r)
 		if u == nil {

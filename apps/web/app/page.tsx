@@ -28,8 +28,8 @@ export default function Landing() {
     <>
       <section className="hero">
         <strong>Growth OS</strong>
-        <h1>عميل بيضيع منك كل يوم بسبب <span className="accent">رد متأخر؟</span></h1>
-        <p className="muted">رسائل تتحول لحجوزات ومبيعات تتقاس: صندوق وارد موحد، رد ذكي بموافقتك، محتوى منتظم، وتحليل إعلانات بلغة بسيطة — بالعامية المصرية.</p>
+        <h1>قرار واحد واضح لبراندك، <span className="accent">بالأرقام والأدلة</span></h1>
+        <p className="muted">دخّل أرقامك الحقيقية: أسعارك وهامشك وقنواتك ومنافسينك وشكاوى عملائك، وهنقولك اعمل إيه وما تعملش إيه وليه، والتكلفة والعائد المتوقع كمدى بافتراضاته — قرار يتشاف بعينك قبل ما يتقرأ.</p>
         <div className="card">
           <h2>جرّب نظام النمو على نشاطك</h2>
           <div className="grid">
@@ -37,7 +37,7 @@ export default function Landing() {
           </div>
           <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} />
           <button onClick={demo}>ابنِ نظام النمو</button>{" "}
-          <Link className="btn" href="/login">ابدأ حسابك</Link>
+          <Link className="btn" href="/decision">طلّع قرار براندي</Link>{" "}<Link className="btn" href="/login">ابدأ حسابك</Link>
           {error && <p>{error}</p>}
           {kit && (
             <div>
@@ -57,7 +57,7 @@ export default function Landing() {
       <section className="hero">
         <h2>منهجية نجاح، مش وعود</h2>
         <div className="grid">
-          {["مشكلة مؤلمة: عملاء بيضيعوا من بطء الرد", "نتيجة ملموسة: حجوزات ومبيعات", "قياس صريح: تكلفة العميل والعائد", "احتفاظ وإيراد: متابعة وتقييمات"].map((x) => (
+          {["قرار واضح بالأدلة من أرقامك", "مكتب افتراضي وفريق Agents تديهم أوامر", "قياس صريح: تكلفة العميل والعائد", "اعتماد بشري قبل أي صرف أو إرسال"].map((x) => (
             <div className="card" key={x}>{x}</div>
           ))}
         </div>

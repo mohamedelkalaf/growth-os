@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 const nav = [
+  ["/decision", "قرار البراند"],
+  ["/office", "المكتب الافتراضي"],
   ["/dashboard", "لوحة التحكم"],
   ["/onboarding", "الإعداد السريع"],
   ["/inbox", "صندوق الوارد"],
@@ -14,7 +16,7 @@ export function Shell({ title, children }: { title: string; children: React.Reac
     <div className="shell">
       <aside>
         <Link href="/" className="logo">Growth OS</Link>
-        <p>مساعد نموّ وتسويق ذكي للمشاريع الصغيرة في مصر</p>
+        <p>منتج قرار للبراند: اعمل إيه، ما تعملش إيه، وليه بالأرقام</p>
         <nav>
           {nav.map(([href, label]) => (
             <Link key={href} href={href}>{label}</Link>

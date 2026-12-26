@@ -4,16 +4,27 @@ export const API_URL =
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token =
     typeof window !== "undefined" ? localStorage.getItem("growth_os_token") : null;
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init.headers ?? {}),
-    },
-  });
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  return (await res.json()) as T;
+  try {
+    const res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init.headers ?? {}),
+      },
+    });
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    return (await res.json()) as T;
+  } catch (err) {
+    // Public frontend-only deployment (GitHub Pages): demo endpoints fall
+    // back to labelled example data so the product can be seen working.
+    // Account/saved-data endpoints still require the live API.
+    const demo = await import("./demo");
+    if (path === "/api/decision/demo") return demo.demoDecisionReport as T;
+    if (path === "/api/office/demo") return demo.demoOffice as T;
+    if (path === "/api/magic/demo") return demo.demoMagicKit as T;
+    throw err;
+  }
 }
 
 export type MagicKit = {

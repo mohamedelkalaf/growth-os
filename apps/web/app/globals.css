@@ -79,3 +79,39 @@ table{width:100%;border-collapse:collapse}td,th{padding:12px;border-bottom:1px s
 .ghost-btn{background:#0c243d;color:var(--text);border:1px solid var(--line)}
 .task-result{animation:rise .45s ease both}
 @media(max-width:760px){.command-bar{flex-direction:column}}
+
+/* ===== Figma identity: Growth OS design system ===== */
+:root{--graphite:#0B0F14;--surface:#111821;--surface2:#17212B;--emerald:#16C784;--blue:#36A3FF;--text:#F4F7FA;--muted:#96A2AF;--line:#25313D;--navy:#0B0F14;--panel:#111821}
+body{background:var(--graphite);font-family:Inter,"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,Tahoma,sans-serif}
+.shell{grid-template-columns:264px 1fr}
+aside{background:var(--surface);border-inline-end:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh}
+.logo-wrap{display:flex;gap:12px;align-items:center;padding:0 8px 18px}
+.logo-mark{width:48px;height:48px;border-radius:14px;background:var(--emerald);display:grid;place-items:center;flex:none}
+.logo-name{font-size:22px;display:block;line-height:1.1}.logo-tag{color:var(--muted);font-size:12px}
+aside nav{margin-top:6px}
+aside nav a{display:flex;gap:10px;align-items:center;background:transparent;color:var(--muted);height:40px;padding:0 12px;border-radius:10px;font-weight:600}
+aside nav a:hover{background:var(--surface2);color:var(--text)}
+aside nav a.active{background:rgba(22,199,132,.14);color:var(--emerald)}
+.nav-icon{width:24px;text-align:center}
+.workspace-switcher{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;background:var(--surface2)}
+.workspace-switcher span{color:var(--muted);font-size:13px}
+.pill{border:1px solid var(--line);color:var(--muted)!important;padding:5px 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+.shell-main{min-width:0}
+.topnav{height:84px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 32px;background:var(--graphite);position:sticky;top:0;z-index:5}
+.topnav-title{flex:1;min-width:0}.topnav-title h1{font-size:24px;margin:0}.topnav-title p{color:var(--muted);margin:4px 0 0;font-size:13px}
+.search{width:360px;max-width:40vw;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);display:flex;align-items:center;padding:0 16px;font-size:14px}
+.icon-circle{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#04121f;font-weight:900;display:grid;place-items:center}
+main{padding:28px 32px;max-width:1400px}
+.card,.viz{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.kpi b{color:var(--text)} .kpi .src{color:var(--muted);font-size:12px;display:block;margin-top:8px;line-height:1.7}
+button,.btn{background:var(--emerald);color:#04150d;border-radius:10px}
+.ghost-btn{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+input,textarea,select{background:var(--surface);border-color:var(--line)}
+.chip{border-color:var(--emerald);color:var(--emerald)}
+.radar-wrap{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+.radar-disc{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);position:relative;background:radial-gradient(circle,rgba(22,199,132,.14) 0 18%,transparent 19%),repeating-radial-gradient(circle,transparent 0 52px,rgba(54,163,255,.18) 53px 54px),var(--surface)}
+.radar-dot{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 6px rgba(22,199,132,.2)}
+.empty-state{text-align:center;padding:48px 24px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}aside{position:static;height:auto}.search{display:none}.radar-wrap{grid-template-columns:1fr}.topnav{padding:0 18px}main{padding:20px 18px}}

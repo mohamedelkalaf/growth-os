@@ -45,7 +45,7 @@ type User struct {
 	ID           int64  `json:"id"`
 	TenantID     int64  `json:"tenant_id"`
 	Email        string `json:"email"`
-	PasswordHash string `json:"-"`
+	PasswordHash string `json:"password_hash"`
 	Role         string `json:"role"`
 }
 type Profile struct {
@@ -132,6 +132,12 @@ type store struct {
 	decisions      map[int64]*SavedDecision
 	officeTasks    map[int64]*OfficeTask
 	officeCommands map[int64]*OfficeCommand
+	business       map[int64]*BusinessCore
+	transactions   map[int64]*Transaction
+	customers      map[int64]*Customer
+	competitors    map[int64]*Competitor
+	signals        map[int64]*MarketSignal
+	plans          map[int64]*GrowthPlan
 }
 
 func newStore() *store {
@@ -141,6 +147,8 @@ func newStore() *store {
 		profiles: map[int64]*Profile{}, conversations: map[int64]*Conversation{},
 		replies: map[int64]*ReplyDraft{}, content: map[int64]*ContentItem{},
 		ads: map[int64]*AdMetric{}, kits: map[int64]*MagicKit{}, decisions: map[int64]*SavedDecision{}, officeTasks: map[int64]*OfficeTask{}, officeCommands: map[int64]*OfficeCommand{},
+		business: map[int64]*BusinessCore{}, transactions: map[int64]*Transaction{}, customers: map[int64]*Customer{},
+		competitors: map[int64]*Competitor{}, signals: map[int64]*MarketSignal{}, plans: map[int64]*GrowthPlan{},
 	}
 }
 func (s *store) next() int64 { s.seq++; return s.seq }
@@ -298,6 +306,7 @@ func magicKitPayload(prompt string) (map[string]any, int, error) {
 
 func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
+	s.v1Routes(mux)
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"ok": true, "service": "growth-os-api", "runtime": "go",
 			"database": envOr("DATABASE_URL", "in-memory-fallback"), "cache": envOr("REDIS_URL", "disabled-local"),
@@ -329,6 +338,7 @@ func (s *server) routes() http.Handler {
 		s.st.usersByEmail[in.Email] = u
 		s.st.profiles[t.ID] = &Profile{TenantID: t.ID, Name: in.BusinessName}
 		s.st.log(t.ID, in.Email, "register", "")
+		s.saveLocked()
 		writeJSON(w, 201, map[string]int64{"user_id": u.ID, "tenant_id": t.ID})
 	})
 	mux.HandleFunc("POST /api/auth/login", func(w http.ResponseWriter, r *http.Request) {
@@ -888,6 +898,7 @@ func main() {
 		port = "8080"
 	}
 	srv := &server{newStore()}
+	srv.load()
 	log.Printf("growth-os api (go) listening on :%s", port)
 	log.Fatal(http.ListenAndServe(":"+port, srv.routes()))
 }

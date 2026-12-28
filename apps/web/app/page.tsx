@@ -1,76 +1,27 @@
-"use client";
 import Link from "next/link";
-import { useState } from "react";
-import { api, plans, type MagicKit } from "@/lib/api";
+import { Logo } from "../components/Shell";
 
-const examples = [
-  "عيادة أسنان في مدينة نصر بنعمل زراعة وفينير",
-  "مطعم برجر في التجمع بنوصل بسرعة",
-  "محل ملابس في الإسكندرية عندنا توصيل",
-  "صالون حلاقة في المنصورة بنحجز بالواتساب",
+const modules = [
+  ["Business Core", "توأم رقمي لنشاطك: فروع ومنتجات وعملاء ومعاملات في مكان واحد"],
+  ["Market Intelligence", "رؤى سوق بدليل ومصدر وتاريخ وثقة — لا افتراضات متنكرة كحقائق"],
+  ["Competitor Intelligence", "أسعار وعروض وتقييمات المنافسين بمصدر لكل سجل"],
+  ["Growth Opportunity Radar", "فرص مرتبة بالأثر المالي والثقة والجهد، من بياناتك أنت"],
+  ["Growth Planner", "الفرصة تتحول لخطة بمهام ومسؤول وميزانية واعتماد بشري وقياس قبل/بعد"],
 ];
-
 export default function Landing() {
-  const [prompt, setPrompt] = useState(examples[0]);
-  const [kit, setKit] = useState<MagicKit | null>(null);
-  const [error, setError] = useState("");
-  async function demo() {
-    setError("");
-    try {
-      setKit(await api<MagicKit>("/api/magic/demo", {
-        method: "POST", body: JSON.stringify({ prompt }),
-      }));
-    } catch {
-      setError("الـAPI مش شغال دلوقتي. شغّل خدمة Go على المنفذ 8080 وجرّب تاني.");
-    }
-  }
   return (
-    <>
-      <section className="hero">
-        <strong>Growth OS</strong>
-        <h1>قرار واحد واضح لبراندك، <span className="accent">بالأرقام والأدلة</span></h1>
-        <p className="muted">دخّل أرقامك الحقيقية: أسعارك وهامشك وقنواتك ومنافسينك وشكاوى عملائك، وهنقولك اعمل إيه وما تعملش إيه وليه، والتكلفة والعائد المتوقع كمدى بافتراضاته — قرار يتشاف بعينك قبل ما يتقرأ.</p>
-        <div className="card">
-          <h2>جرّب نظام النمو على نشاطك</h2>
-          <div className="grid">
-            {examples.map((e) => <button key={e} onClick={() => setPrompt(e)}>{e}</button>)}
-          </div>
-          <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} />
-          <button onClick={demo}>ابنِ نظام النمو</button>{" "}
-          <Link className="btn" href="/decision">طلّع قرار براندي</Link>{" "}<Link className="btn" href="/login">ابدأ حسابك</Link>
-          {error && <p>{error}</p>}
-          {kit && (
-            <div>
-              <p className="score">{kit.readiness_score}</p>
-              <h3>{kit.landing.headline}</h3>
-              <p className="muted">{kit.landing.subheadline}</p>
-              <p>{kit.landing.offer_box}</p>
-              <h3>ردود واتساب جاهزة للاعتماد</h3>
-              {kit.whatsapp_templates.map((t) => <p key={t.intent}><b>{t.intent}:</b> {t.text}</p>)}
-              <h3>محتوى ٧ أيام</h3>
-              {kit.content_calendar_7d.map((d) => <p key={d.day}><b>{d.day} — {d.angle}:</b> {d.caption}</p>)}
-              <p className="muted">{kit.approval}. {kit.ad_plan.rule}.</p>
-            </div>
-          )}
-        </div>
-      </section>
-      <section className="hero">
-        <h2>منهجية نجاح، مش وعود</h2>
-        <div className="grid">
-          {["قرار واضح بالأدلة من أرقامك", "مكتب افتراضي وفريق Agents تديهم أوامر", "قياس صريح: تكلفة العميل والعائد", "اعتماد بشري قبل أي صرف أو إرسال"].map((x) => (
-            <div className="card" key={x}>{x}</div>
-          ))}
-        </div>
-        <h2>الباقات</h2>
-        <div className="grid">
-          {plans.map((p) => (
-            <div className="card" key={p.id}>
-              <h3>{p.name}</h3><p className="score">{p.price} ج</p>
-              <p className="muted">شهريًا — {p.credits} رصيد ذكاء، {p.seats} مقاعد</p>
-            </div>
-          ))}
-        </div>
-      </section>
-    </>
+    <section className="hero">
+      <Logo />
+      <h1>من ذكاء النشاط إلى <span className="accent">نمو يتشاف في الأرقام</span></h1>
+      <p className="muted big">Growth OS منصة ذكاء وتنفيذ نمو متكاملة: تفهم سوقك وعملاءك ومنافسيك وإيرادك، وتحول الفهم لقرار بالأدلة والأثر المالي، ثم خطة تنفيذ وقياس نتيجة. Intelligence → Decision → Execution → Measurement → Learning.</p>
+      <p><Link className="btn" href="/login">ابدأ حساب نشاطك</Link>{" "}<Link className="btn ghost-btn" href="/dashboard">لوحة القيادة</Link></p>
+      <div className="grid">
+        {modules.map(([t, d]) => <div className="card" key={t}><h2>{t}</h2><p className="muted">{d}</p></div>)}
+      </div>
+      <div className="card">
+        <h2>الرؤية الكاملة، بتنفيذ مرحلي صادق</h2>
+        <p className="muted">الإصدار الحالي: الخمس وحدات أعلاه شغالة على بياناتك المستوردة. المراحل التالية — AI Workforce بموافقات بشرية، تكاملات Meta/Google/WhatsApp الرسمية، وخدمات تنفيذ — مصممة في البنية لكنها ليست شغالة بعد، ولن تُعرض كأنها شغالة. لا صرف إعلاني ولا نشر ولا إرسال بدون موافقة بشرية.</p>
+      </div>
+    </section>
   );
 }

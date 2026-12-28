@@ -20,7 +20,7 @@ export default function Dashboard() {
       {err && <Card title="محتاج تسجيل دخول"><p className="muted">{err}</p><Link className="btn" href="/login">سجل دخولك</Link></Card>}
       {ov && ov.transactions === 0 && <EmptyData />}
       {ov && ov.transactions > 0 && <>
-        <p className="muted">{ov.data_source} · {fmt(ov.transactions)} معاملة · {fmt(ov.customers)} عميل · {ov.cycle.join(" → ")}</p>
+        <p className="muted"><b className="accent">{ov.business?.name}</b> · {ov.data_source} · {fmt(ov.transactions)} معاملة · {fmt(ov.customers)} عميل · {ov.cycle.join(" → ")}</p>
         <div className="kpi-row">
           {ov.kpis.map((k) => (
             <div className="kpi" key={k.key}><span>{k.label}</span><b>{fmt(k.value)} <small>{k.unit}</small></b>

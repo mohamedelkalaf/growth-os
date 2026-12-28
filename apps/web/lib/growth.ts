@@ -33,7 +33,11 @@ function demoV1(path: string, init: RequestInit): any {
   if (path === "/api/v1/overview") {
     const k = (key: string, label: string, value: number, unit: string, formula: string, components: Record<string, number>): KPI =>
       ({ key, label, value, unit, formula, source: DEMO_SRC, verified: false, confidence: 0.8, components });
-    return { business: { name: "نور ماركتس (مثال)" }, transactions: 1240, customers: 860, data_source: DEMO_SRC,
+    const myBusiness = (typeof localStorage !== "undefined" && localStorage.getItem("growth_os_business")) || "";
+    const src = myBusiness
+      ? `حساب تجربة محلي لنشاط «${myBusiness}» — الأرقام اللي تحت بيانات مثال (نور ماركتس) لحد ما تستورد بياناتك`
+      : DEMO_SRC;
+    return { business: { name: myBusiness || "نور ماركتس (مثال)" }, transactions: 1240, customers: 860, data_source: src,
       cycle: ["ذكاء", "قرار", "تنفيذ", "قياس", "تعلم"],
       trend: { "2026-09": 1320000, "2026-10": 1450000, "2026-11": 1590000, "2026-12": 1775000 },
       branches: { "مدينة نصر": { revenue: 620000, profit: 235000, orders: 2100 }, "التجمع": { revenue: 540000, profit: 205000, orders: 1750 }, "المهندسين": { revenue: 430000, profit: 158000, orders: 1400 }, "حلوان": { revenue: 185000, profit: 59000, orders: 720 } },

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 // Figma-matched shell: RTL sidebar on the right (264px), top navigation (84px),
 // Graphite #0B0F14 / Surface #111821 / Emerald #16C784 / Blue #36A3FF.
 const nav = [
+  ["/marketing", "★", "اعمل ماركتينج لمشروعي"],
   ["/dashboard", "▦", "لوحة القيادة"],
   ["/business-core", "◈", "قلب النشاط Business Core"],
   ["/market", "◎", "ذكاء السوق"],

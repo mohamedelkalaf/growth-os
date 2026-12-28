@@ -14,7 +14,8 @@ export default function Landing() {
       <Logo />
       <h1>من ذكاء النشاط إلى <span className="accent">نمو يتشاف في الأرقام</span></h1>
       <p className="muted big">Growth OS منصة ذكاء وتنفيذ نمو متكاملة: تفهم سوقك وعملاءك ومنافسيك وإيرادك، وتحول الفهم لقرار بالأدلة والأثر المالي، ثم خطة تنفيذ وقياس نتيجة. Intelligence → Decision → Execution → Measurement → Learning.</p>
-      <p><Link className="btn" href="/login">ابدأ حساب نشاطك</Link>{" "}<Link className="btn ghost-btn" href="/dashboard">لوحة القيادة</Link></p>
+      <p><Link className="btn" href="/marketing">اعمل ماركتينج لمشروعي</Link>{" "}<Link className="btn ghost-btn" href="/login">ابدأ حساب نشاطك</Link>{" "}<Link className="btn ghost-btn" href="/dashboard">لوحة القيادة</Link></p>
+      <p className="muted big">دخّل اسم مشروعك ونشاطه ومكانه وهدفك وميزانيتك، والمنصة تطلع لك خطة ماركتينج جاهزة للتنفيذ مرقمة: جمهور ورسالة وعرض ومحتوى وفيديوهات وإعلانات وواتساب ولافتات وجدول ٣٠ يوم وقياس نتيجة — بموافقتك قبل النشر أو الصرف. جرّب مثال ABO FATMA للحلاقة في صفط العنب جاهزًا داخل الصفحة.</p>
       <div className="grid">
         {modules.map(([t, d]) => <div className="card" key={t}><h2>{t}</h2><p className="muted">{d}</p></div>)}
       </div>

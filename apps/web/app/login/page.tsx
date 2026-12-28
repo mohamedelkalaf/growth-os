@@ -19,7 +19,7 @@ export default function Login() {
       if (isDemoDeployment()) {
         const acc = await demoRegister(business, email, password);
         setMsg(`اتعمل حساب التجربة المحلي لنشاط «${acc.business}». بدخّلك لوحة القيادة…`);
-        router.push("/dashboard");
+        router.push("/marketing");
         return;
       }
       try {
@@ -28,7 +28,7 @@ export default function Login() {
       } catch {
         const acc = await demoRegister(business, email, password);
         setMsg(`السيرفر مش متاح، فاتعمل حساب تجربة محلي لنشاط «${acc.business}». بدخّلك لوحة القيادة…`);
-        router.push("/dashboard");
+        router.push("/marketing");
       }
     } catch (e) { setMsg(e instanceof Error ? e.message : "تعذر إنشاء الحساب، راجع البيانات."); }
     finally { setBusy(false); }
@@ -40,7 +40,7 @@ export default function Login() {
       if (isDemoDeployment()) {
         const acc = await demoLogin(email, password);
         setMsg(`أهلًا بيك في «${acc.business}». بدخّلك لوحة القيادة…`);
-        router.push("/dashboard");
+        router.push("/marketing");
         return;
       }
       try {
@@ -49,11 +49,11 @@ export default function Login() {
         });
         localStorage.setItem("growth_os_token", out.token);
         if (business) localStorage.setItem("growth_os_business", business);
-        router.push("/dashboard");
+        router.push("/marketing");
       } catch {
         const acc = await demoLogin(email, password);
         setMsg(`السيرفر مش متاح، فدخلت بحساب التجربة المحلي لنشاط «${acc.business}».`);
-        router.push("/dashboard");
+        router.push("/marketing");
       }
     } catch (e) { setMsg(e instanceof Error ? e.message : "بيانات الدخول غير صحيحة."); }
     finally { setBusy(false); }
